@@ -235,16 +235,23 @@ const commands = {
             throw new Error('No voice saved yet. Build one with /sked voice, or push a file: skedlark voice push <file>');
         }
 
-        if (input.json) {
+        if (input.out === null) {
+            if (!input.json) {
+                out(text);
+            }
+
             return;
         }
 
-        if (input.out === null) {
-            return out(text);
+        try {
+            writeFileSync(input.out, text.endsWith('\n') ? text : `${text}\n`);
+        } catch {
+            throw new Error(`Can’t write ${input.out}. Check the folder.`);
         }
 
-        writeFileSync(input.out, text.endsWith('\n') ? text : `${text}\n`);
-        out(`Saved your voice to ${input.out}.`);
+        if (!input.json) {
+            out(`Saved your voice to ${input.out}.`);
+        }
     },
     'voice push': async (input, out) => {
         let text;
@@ -266,9 +273,9 @@ const commands = {
         }
 
         const saved = body.voice ?? {};
-        const examples = Array.isArray(saved.examples) ? `, ${saved.examples.length} ${saved.examples.length === 1 ? 'example' : 'examples'} kept` : '';
+        const examples = Array.isArray(saved.examples) && saved.examples.length > 0 ? `, ${saved.examples.length} ${saved.examples.length === 1 ? 'example' : 'examples'} kept` : '';
 
-        out(`Saved your voice: ${(saved.text ?? text).length} characters${examples}.\nSee it in Skedlark under Settings, Your voice.`);
+        out(`Saved your voice: ${Array.from(saved.text ?? text).length} characters${examples}.\nSee it in Skedlark under Settings, Your voice.`);
     },
 };
 

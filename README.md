@@ -161,7 +161,7 @@ The same files are in [`mcp/`](mcp/). The server has twelve tools: `list_account
 cp -r skills/skedlark-cli ~/.claude/skills/
 ```
 
-**Turn a work session into a post.** [`skills/sked/SKILL.md`](skills/sked/SKILL.md) is for the end of a Claude Code session: type `/sked` and it writes a short record of what you did, picks the one thing a stranger could reuse, and drafts one plain post per network in your voice (from `~/.config/skedlark/SOUL.md`, or the voice saved in Skedlark when that file is missing). It stops for your yes to each exact post, then schedules it through the MCP tools; without the MCP server connected it prints the approved posts ready to paste. Without a voice the skill asks for three of your own posts and shows a sample file.
+**Turn a work session into a post.** [`skills/sked/SKILL.md`](skills/sked/SKILL.md) is for the end of a Claude Code session: type `/sked` and it writes a short record of what you did, picks the one thing a stranger could reuse, and drafts one plain post per network in your voice (from `~/.config/skedlark/SOUL.md`, or the voice saved in Skedlark when that file is missing; it checks Skedlark's copy at the start of every run and tells you when it is newer, or when you changed its drafts since the voice was saved). It stops for your yes to each exact post, then schedules it through the MCP tools; without the MCP server connected it prints the approved posts ready to paste. Without a voice the skill asks for three of your own posts and shows a sample file.
 
 **Build your voice.** Type `/sked voice`. It reads your saved voice, your past posts (`list_my_posts`, by likes and by date) and anything you paste, such as chat messages or a video transcript. It drafts the profile, shows it to you whole, and saves it with `save_voice` and to `SOUL.md` only after you say yes. It also folds in what you changed or rejected in its earlier drafts. Both are in the same skill, so one copy does both:
 
@@ -169,7 +169,7 @@ cp -r skills/skedlark-cli ~/.claude/skills/
 cp -r skills/sked ~/.claude/skills/
 ```
 
-**Drafts every morning.** [`examples/morning-drafts.md`](examples/morning-drafts.md) shows how to have Claude Code write one to three drafts in your voice each morning, into Skedlark, where they wait for your yes. Such a job must run with **Draft posts** only. A sign-in or key with **Send posts** would publish every morning's posts with no review. Check it with `skedlark auth status`: after "It may:" it must list `posts.draft` and not `posts.write`.
+**Drafts every morning.** [`examples/morning-drafts.md`](examples/morning-drafts.md) shows how to have Claude Code write one to three drafts in your voice each morning, into Skedlark, where they wait for your yes. Such a job must run with **Draft posts** only. A sign-in or key with **Send posts** would publish every morning's posts with no review. Check the connection the job uses. For Claude Code, open Skedlark, then Settings, Connectors & API, then API keys, and find the row named after Claude Code. It must list **Draft posts** and not **Send posts**. If it has Send posts, delete the row and sign in again with Draft posts ticked. Only for a job that runs the `skedlark` command: `skedlark auth status` must list `posts.draft` after "It may:" and not `posts.write`.
 
 ## What this command cannot do
 

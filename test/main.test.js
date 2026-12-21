@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ApiError } from '../src/api.js';
 import { postCreated, postDetail, reason, run } from '../src/main.js';
+import { saveSession } from '../src/store.js';
 
 const host = { host: 'https://app.skedlark.test' };
 
@@ -83,7 +84,7 @@ afterEach(() => {
  * Runs a command against a server that answers every request with `status` and `body`, and returns what it
  * printed, what it said as an error, the exit code and the requests it made.
  */
-async function runAgainst(argv, status, body) {
+async function runAgainst(argv, status, body, env = keyed) {
     const calls = [];
     const printed = [];
     const said = [];
@@ -94,7 +95,7 @@ async function runAgainst(argv, status, body) {
         return Promise.resolve(Response.json(body, { status }));
     };
 
-    const code = await run(argv, { env: keyed, out: (line) => printed.push(line), err: (line) => said.push(line) });
+    const code = await run(argv, { env, out: (line) => printed.push(line), err: (line) => said.push(line) });
 
     return { calls, code, printed, said };
 }
@@ -150,6 +151,61 @@ test('prints the server’s JSON for voice pull with --json, and still exits wit
     expect(JSON.parse(empty.printed[0]).voice).toBeNull();
 });
 
+test('writes the file and prints the server’s JSON when --out and --json are given together', async () => {
+    const file = tempFile('SOUL.md', 'old text');
+    const answer = { voice, edits: [], rejections: [] };
+    const { code, printed } = await runAgainst(['voice', 'pull', '--out', file, '--json'], 200, answer);
+
+    expect(code).toBe(0);
+    expect(readFileSync(file, 'utf8')).toBe(`${voice.text}\n`);
+    expect(printed).toEqual([JSON.stringify(answer, null, 2)]);
+});
+
+test('says plainly when the folder for --out does not exist, and not Node’s own error', async () => {
+    const file = join(tmpdir(), 'skedlark-no-such-folder', 'SOUL.md');
+    const { code, printed, said } = await runAgainst(['voice', 'pull', '--out', file], 200, { voice, edits: [], rejections: [] });
+
+    expect(code).toBe(1);
+    expect(printed).toEqual([]);
+    expect(said).toEqual([`Can’t write ${file}. Check the folder.`]);
+});
+
+test('says the sign-in ended when the server no longer accepts it, for voice pull as for every command', async () => {
+    const config = mkdtempSync(join(tmpdir(), 'skedlark-config-'));
+    const before = process.env.XDG_CONFIG_HOME;
+
+    saveSession('https://app.skedlark.test', { client_id: 'c1', access_token: 'old', refresh_token: 'r1', expires_at: Date.now() + 3_600_000 }, join(config, 'skedlark', 'config.json'));
+    process.env.XDG_CONFIG_HOME = config;
+
+    try {
+        const { calls, code, printed, said } = await runAgainst(['voice', 'pull'], 401, { message: 'Unauthenticated.' }, { SKEDLARK_HOST: 'https://app.skedlark.test' });
+
+        expect(calls[0].authorization).toBe('Bearer old');
+        expect(code).toBe(1);
+        expect(printed).toEqual([]);
+        expect(said).toEqual(['Your sign-in ended. Run “skedlark auth login”.']);
+    } finally {
+        process.env.XDG_CONFIG_HOME = before;
+    }
+});
+
+test('says it is not signed in, and asks nothing, when there is no sign-in and no key', async () => {
+    const config = mkdtempSync(join(tmpdir(), 'skedlark-config-'));
+    const before = process.env.XDG_CONFIG_HOME;
+
+    process.env.XDG_CONFIG_HOME = config;
+
+    try {
+        const { calls, code, said } = await runAgainst(['voice', 'pull'], 200, {}, { SKEDLARK_HOST: 'https://app.skedlark.test' });
+
+        expect(calls).toEqual([]);
+        expect(code).toBe(1);
+        expect(said).toEqual(['You’re not signed in. Run “skedlark auth login”.']);
+    } finally {
+        process.env.XDG_CONFIG_HOME = before;
+    }
+});
+
 test('saves the text of a file as the voice, sends the text only, and says where to see it', async () => {
     const file = tempFile('SOUL.md', '\n# SOUL.md\nPlain, a bit dry.\n\n');
     const { calls, code, printed, said } = await runAgainst(['voice', 'push', file], 200, { voice: { ...voice, text: '# SOUL.md\nPlain, a bit dry.' } });
@@ -169,13 +225,34 @@ test('prints the server’s JSON for voice push with --json', async () => {
     expect((await runAgainst(['voice', 'push', file, '--json'], 200, answer)).printed).toEqual([JSON.stringify(answer, null, 2)]);
 });
 
+// The texts below are the server's own (skedlark-v3 #203): AuthenticateApiKey::refusal names the first ability a route accepts,
+// which for PUT /voice is Draft posts, and the voice's validation messages come from SaveVoiceRequest.
 test('prints the server’s own message when it refuses the voice, and exits with 1', async () => {
     const file = tempFile('SOUL.md', 'Plain.');
-    const { code, printed, said } = await runAgainst(['voice', 'push', file], 403, { message: 'This key isn’t allowed to do that. Create a key with “Draft posts” ticked.' });
+    const push = await runAgainst(['voice', 'push', file], 403, { message: 'This key isn’t allowed to do that. Create a key with “Draft posts” ticked.' });
+    const pull = await runAgainst(['voice', 'pull'], 403, { message: 'This key isn’t allowed to do that. Create a key with “Read posts” ticked.' });
+
+    expect(push.code).toBe(1);
+    expect(push.printed).toEqual([]);
+    expect(push.said).toEqual(['This key isn’t allowed to do that. Create a key with “Draft posts” ticked.']);
+    expect(pull.code).toBe(1);
+    expect(pull.said).toEqual(['This key isn’t allowed to do that. Create a key with “Read posts” ticked.']);
+});
+
+test('prints the server’s message when it finds the voice too long, and exits with 1', async () => {
+    const message = 'The voice is too long. Keep it under 20,000 characters.';
+    const { code, printed, said } = await runAgainst(['voice', 'push', tempFile('SOUL.md', 'x'.repeat(20_001))], 422, { message, errors: { text: [message] } });
 
     expect(code).toBe(1);
     expect(printed).toEqual([]);
-    expect(said).toEqual(['This key isn’t allowed to do that. Create a key with “Draft posts” ticked.']);
+    expect(said).toEqual([message]);
+});
+
+test('counts characters the way the server does, so an emoji is one', async () => {
+    const file = tempFile('SOUL.md', 'Plain 🙂.');
+    const { printed } = await runAgainst(['voice', 'push', file], 200, { voice: { ...voice, text: 'Plain 🙂.', examples: [] } });
+
+    expect(printed).toEqual(['Saved your voice: 8 characters.\nSee it in Skedlark under Settings, Your voice.']);
 });
 
 test('sends nothing for a file that is missing or empty', async () => {
