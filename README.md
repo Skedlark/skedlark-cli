@@ -94,6 +94,7 @@ skedlark posts move <id> --at 2026-12-11T09:00:00+02:00   # move a post that has
 skedlark posts delete <id>                                 # cancel it, or delete a sent one from its networks
 skedlark post "Look at this" --to 12 --media photo.jpg     # attach a photo or video (repeat --media for more)
 skedlark post "Hello" --to 12 --json                       # the server's JSON, for scripts
+skedlark voice pull                                        # your saved writing voice, printed
 skedlark --help                                            # everything else
 ```
 
@@ -107,6 +108,18 @@ skedlark post "Hello" --to 12 --idempotency-key "$KEY"
 Exit codes: 0 when it worked, 1 when the server or the sign-in refused, 2 when the command was typed wrong.
 
 Your sign-in is kept in `~/.config/skedlark/config.json` (or `XDG_CONFIG_HOME`, or `%APPDATA%` on Windows), readable only by you. Signing in registers this computer by name, so you can see it under API keys in the app. Delete it there to sign it out for good.
+
+## Your voice
+
+Skedlark can keep a short description of how you write: who you are, the language for each network, your tone, words you use and avoid, and a few of your real posts. An AI assistant that drafts posts for you reads it first, so the drafts sound like you. You see it in the app under Settings, Your voice, and the workspace owner can edit or delete it there.
+
+```bash
+skedlark voice pull                  # print it (exit code 1 when none is saved yet)
+skedlark voice pull --out SOUL.md    # write it to a file, replacing what is there
+skedlark voice push SOUL.md          # save the text of a file as your voice
+```
+
+Pushing replaces the saved text and keeps the examples saved with it. Pulling needs **Read posts**; pushing needs **Draft posts** or **Send posts**. To have your assistant build the profile from your past posts, ask it, or type `/sked voice` in Claude Code (see below). It shows you the whole profile and saves it only after you say yes.
 
 ## Use it from an AI agent
 
@@ -140,7 +153,7 @@ Then run `/mcp` in Claude Code, choose skedlark, and sign in.
 }
 ```
 
-The same files are in [`mcp/`](mcp/). The server has nine tools: `list_accounts`, `list_posts`, `get_post`, `get_stats`, `create_post`, `reschedule_post`, `delete_post`, `list_media` and `upload_media`.
+The same files are in [`mcp/`](mcp/). The server has twelve tools: `list_accounts`, `list_posts`, `get_post`, `get_stats`, `list_my_posts`, `get_voice`, `save_voice`, `create_post`, `reschedule_post`, `delete_post`, `list_media` and `upload_media`. `list_my_posts` gives an assistant your own posts as whole texts to learn how you write, and `get_voice` and `save_voice` read and save your voice.
 
 **A skill for your agent.** [`skills/skedlark-cli/SKILL.md`](skills/skedlark-cli/SKILL.md) teaches an agent to check your accounts, agree the text, accounts and time with you, and only then send. It works with this command or with the MCP tools. For Claude Code, copy the folder:
 
@@ -148,15 +161,19 @@ The same files are in [`mcp/`](mcp/). The server has nine tools: `list_accounts`
 cp -r skills/skedlark-cli ~/.claude/skills/
 ```
 
-**Turn a work session into a post.** [`skills/sked/SKILL.md`](skills/sked/SKILL.md) is for the end of a Claude Code session: type `/sked` and it writes a short record of what you did, picks the one thing a stranger could reuse, and drafts one plain post per network in your voice (from `~/.config/skedlark/SOUL.md`). It stops for your yes to each exact post, then schedules it through the MCP tools; without the MCP server connected it prints the approved posts ready to paste. SOUL.md is optional: without it the skill asks for three of your own posts and shows a sample file. Copy it the same way:
+**Turn a work session into a post.** [`skills/sked/SKILL.md`](skills/sked/SKILL.md) is for the end of a Claude Code session: type `/sked` and it writes a short record of what you did, picks the one thing a stranger could reuse, and drafts one plain post per network in your voice (from `~/.config/skedlark/SOUL.md`, or the voice saved in Skedlark when that file is missing). It stops for your yes to each exact post, then schedules it through the MCP tools; without the MCP server connected it prints the approved posts ready to paste. Without a voice the skill asks for three of your own posts and shows a sample file.
+
+**Build your voice.** Type `/sked voice`. It reads your saved voice, your past posts (`list_my_posts`, by likes and by date) and anything you paste, such as chat messages or a video transcript. It drafts the profile, shows it to you whole, and saves it with `save_voice` and to `SOUL.md` only after you say yes. It also folds in what you changed or rejected in its earlier drafts. Both are in the same skill, so one copy does both:
 
 ```bash
 cp -r skills/sked ~/.claude/skills/
 ```
 
+**Drafts every morning.** [`examples/morning-drafts.md`](examples/morning-drafts.md) shows how to have Claude Code write one to three drafts in your voice each morning, into Skedlark, where they wait for your yes.
+
 ## What this command cannot do
 
-It sends, lists, moves and deletes posts. It does not show stats, manage the media library, send Stories or X threads, add a first comment, or set per-network options such as a poll. Those are in the REST API, which the app documents at https://app.skedlark.com/developers (sign-in needed); stats and the media library are also in the MCP server. Editing a post's text, connecting or removing social accounts, and billing stay in the app.
+It sends, lists, moves and deletes posts, and reads and saves your voice. It does not show stats, manage the media library, send Stories or X threads, add a first comment, or set per-network options such as a poll. Those are in the REST API, which the app documents at https://app.skedlark.com/developers (sign-in needed); stats and the media library are also in the MCP server. Editing a post's text, connecting or removing social accounts, and billing stay in the app.
 
 ## Links
 

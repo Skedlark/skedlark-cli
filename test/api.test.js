@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { createHash } from 'node:crypto';
-import { ApiError, accountsRequest, createPostRequest, deletePostRequest, meRequest, movePostRequest, postRequest, postsRequest, send } from '../src/api.js';
+import { ApiError, accountsRequest, createPostRequest, deletePostRequest, meRequest, movePostRequest, postRequest, postsRequest, saveVoiceRequest, send, voiceRequest } from '../src/api.js';
 import { authorizeUrl, pkce } from '../src/auth.js';
 
 test('builds the reading requests', () => {
@@ -14,6 +14,11 @@ test('builds the reading requests', () => {
 test('builds the requests that move and delete one post', () => {
     expect(movePostRequest('6f1c0d3e', '2026-12-01T09:00:00.000Z')).toEqual({ method: 'PATCH', path: '/api/v1/posts/6f1c0d3e', json: { publish_at: '2026-12-01T09:00:00.000Z' } });
     expect(deletePostRequest('6f1c0d3e')).toEqual({ method: 'DELETE', path: '/api/v1/posts/6f1c0d3e' });
+});
+
+test('builds the requests that read the voice and save its text only', () => {
+    expect(voiceRequest()).toEqual({ method: 'GET', path: '/api/v1/voice' });
+    expect(saveVoiceRequest('Plain and dry.')).toEqual({ method: 'PUT', path: '/api/v1/voice', json: { text: 'Plain and dry.' } });
 });
 
 test('hands back nothing for an answer with no body, like a delete', async () => {

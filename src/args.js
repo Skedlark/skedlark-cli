@@ -11,6 +11,7 @@ const options = {
     to: { type: 'string', multiple: true },
     at: { type: 'string' },
     media: { type: 'string', multiple: true },
+    out: { type: 'string' },
     'idempotency-key': { type: 'string' },
     'no-browser': { type: 'boolean' },
 };
@@ -52,6 +53,24 @@ function parse(argv, env = {}) {
 
     if (command === 'accounts') {
         return { ...base, command };
+    }
+
+    if (command === 'voice') {
+        const [action, file] = rest;
+
+        if (!['pull', 'push'].includes(action) || rest.length > (action === 'push' ? 2 : 1)) {
+            throw new UsageError('Use “skedlark voice pull” or “skedlark voice push <file>”.');
+        }
+
+        if (action === 'push' && file === undefined) {
+            throw new UsageError('Say which file holds your voice: skedlark voice push SOUL.md');
+        }
+
+        if (action === 'push' && values.out !== undefined) {
+            throw new UsageError('--out is for “skedlark voice pull”.');
+        }
+
+        return { ...base, command: `voice ${action}`, ...(action === 'push' ? { file } : { out: values.out ?? null }) };
     }
 
     if (command === 'posts' && rest.length > 0) {
