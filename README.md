@@ -169,7 +169,7 @@ cp -r skills/skedlark-cli ~/.claude/skills/
 cp -r skills/sked ~/.claude/skills/
 ```
 
-**Drafts every morning.** [`examples/morning-drafts.md`](examples/morning-drafts.md) shows how to have Claude Code write one to three drafts in your voice each morning, into Skedlark, where they wait for your yes.
+**Drafts every morning.** [`examples/morning-drafts.md`](examples/morning-drafts.md) shows how to have Claude Code write one to three drafts in your voice each morning, into Skedlark, where they wait for your yes. Such a job must run with **Draft posts** only. A sign-in or key with **Send posts** would publish every morning's posts with no review. Check it with `skedlark auth status`: after "It may:" it must list `posts.draft` and not `posts.write`.
 
 ## What this command cannot do
 

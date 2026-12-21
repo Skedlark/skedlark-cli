@@ -10,16 +10,24 @@ claude mcp add --transport http skedlark https://app.skedlark.com/mcp
 
 Open Claude Code, run `/mcp`, choose skedlark, and sign in. On the sign-in screen, tick **Draft posts** and untick **Send posts**. A drafter can add posts, and every one waits for you to approve it in Skedlark. It cannot send anything.
 
-## 2. Save your voice once
+## 2. Check that it is Draft posts only
 
-In Claude Code, type `/sked voice`. It shows you the profile before it saves anything. Without a voice, the drafts are written in a plain default style.
+Do this before you schedule anything. A connection made earlier may have **Send posts**, which was the default. With Send posts, every morning's posts would be published at once, with no review.
 
-## 3. Save the prompt
+In Skedlark, open Settings, Connectors & API, then API keys (only the workspace owner sees it). The row for this app says "Signed in from an app" and lists what it may do. It must say **Draft posts** and not **Send posts**. You cannot change a row. If it has Send posts, delete the row: that signs the app out. Then sign in again (run `/mcp` in Claude Code) and tick Draft posts.
 
-Put this in a file, for example `~/.config/skedlark/morning.txt`. Change the part in angle brackets.
+If the job uses the `skedlark` command, run `skedlark auth status`. After "It may:" it must list `posts.draft` and not `posts.write`. If it does not, run `skedlark auth login` again with Draft posts ticked. For a job that uses `SKEDLARK_API_KEY`, the key must be one you made with Draft posts and without Send posts.
+
+## 3. Save your voice once
+
+In Claude Code, type `/sked voice`. It shows you the profile before it saves anything. Without a voice, the assistant has only your past posts to go on.
+
+## 4. Save the prompt
+
+Put this in a file, for example `~/.config/skedlark/morning.txt`. Change <network> to the network you post on, like Bluesky. The time is not in the prompt: cron sets it, below.
 
 ```text
-Look at what I worked on yesterday (run git log --since=yesterday in this folder). In Skedlark, read my voice (get_voice) and my recent posts (list_my_posts). Write 1 to 3 posts in my voice and add them with create_post to my <network> account (list_accounts shows its id). Don't publish anything: they wait in Skedlark for my approval.
+Every morning: look at what I worked on yesterday (run git log --since=yesterday in this folder). In Skedlark, read my voice (get_voice) and my recent posts (list_my_posts). Write 1 to 3 posts in my voice for my <network> account and add them with create_post. Don't publish anything: they wait in Skedlark for my approval.
 ```
 
 Try it by hand first, in the folder of the project you work in:
@@ -31,7 +39,7 @@ claude -p "$(cat ~/.config/skedlark/morning.txt)" \
 
 `-p` runs one prompt and prints the answer, with no one to ask. `--allowedTools` lists the only tools it may use, so it is not stopped to ask for a yes. Open Skedlark and check that the drafts are there and are what you expect. If it fails, read what it printed, and check that the sign-in in step 1 is finished.
 
-## 4. Run it every morning
+## 5. Run it every morning
 
 Use cron, which runs only while your computer is on. This runs it at 8:00 on weekdays:
 

@@ -148,4 +148,6 @@ After a save, say what changed in one or two lines.
 
 Learn from edits: when `get_voice` returns `edits` or `rejections` newer than the voice's `updated_at`, tell the person once ("the owner changed 3 of my drafts since your voice was saved") and offer `/sked voice` to fold them in. Do not start it on your own.
 
+Morning drafts: if the person sets up a job that drafts posts by itself, such as the morning drafts example in the skedlark CLI repo, its Skedlark connection must have Draft posts only. Tell them to open Skedlark, Settings, Connectors & API, API keys, and look at the row for this app: it must list Draft posts and not Send posts. A connection made earlier may have Send posts, and then every post the job makes would be published with no review. A row cannot be edited: delete it, which signs the app out, then sign in again with Draft posts ticked.
+
 Without the Skedlark MCP tools, build the profile from what the person pastes and what is in SOUL.md, write it to a file, show it, and after their yes tell them to run `skedlark voice push <file>`.
