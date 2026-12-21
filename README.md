@@ -148,7 +148,7 @@ The same files are in [`mcp/`](mcp/). The server has nine tools: `list_accounts`
 cp -r skills/skedlark-cli ~/.claude/skills/
 ```
 
-**Turn a work session into a post.** [`skills/sked/SKILL.md`](skills/sked/SKILL.md) is for the end of a Claude Code session: type `/sked` and it writes a short record of what you did, picks the one thing a stranger could reuse, and drafts one plain post per network in your voice (from `~/.config/skedlark/SOUL.md`). It stops for your yes to each exact post, then schedules it through the MCP tools. Copy it the same way:
+**Turn a work session into a post.** [`skills/sked/SKILL.md`](skills/sked/SKILL.md) is for the end of a Claude Code session: type `/sked` and it writes a short record of what you did, picks the one thing a stranger could reuse, and drafts one plain post per network in your voice (from `~/.config/skedlark/SOUL.md`). It stops for your yes to each exact post, then schedules it through the MCP tools; without the MCP server connected it prints the approved posts ready to paste. SOUL.md is optional: without it the skill asks for three of your own posts and shows a sample file. Copy it the same way:
 
 ```bash
 cp -r skills/sked ~/.claude/skills/
