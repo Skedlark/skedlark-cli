@@ -40,7 +40,7 @@ claude -p "$(cat ~/.config/skedlark/morning.txt)" \
   --allowedTools "mcp__skedlark__get_voice mcp__skedlark__list_my_posts mcp__skedlark__list_accounts mcp__skedlark__create_post Bash(git log *)"
 ```
 
-`-p` runs one prompt and prints the answer, with no one to ask. `--tools` and `--allowedTools` limit it to these tools, so it is never stopped to ask for a yes: `git log`, and the four Skedlark tools. It cannot read or change your other files. Open Skedlark and check that the drafts are there and are what you expect. If it fails, read what it printed, and check that the sign-in in step 1 is finished.
+`-p` runs one prompt and prints the answer, with no one to ask. `--tools "Bash"` takes away Claude's tools for reading and editing files. `--allowedTools` lets it run `git log` and the four Skedlark tools without stopping to ask for a yes. Anything else would need a yes that no one is there to give, so it is refused, unless your own Claude Code settings already allow it. Open Skedlark and check that the drafts are there and are what you expect. If it fails, read what it printed, and check that the sign-in in step 1 is finished.
 
 ## 5. Run it every morning
 
