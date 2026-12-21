@@ -17,6 +17,17 @@ function accountsRequest() {
     return { method: 'GET', path: '/api/v1/accounts' };
 }
 
+function voiceRequest() {
+    return { method: 'GET', path: '/api/v1/voice' };
+}
+
+/**
+ * Saves the voice profile's text. The examples saved with it stay as they are.
+ */
+function saveVoiceRequest(text) {
+    return { method: 'PUT', path: '/api/v1/voice', json: { text } };
+}
+
 function postsRequest(page = 1) {
     return { method: 'GET', path: page > 1 ? `/api/v1/posts?page=${page}` : '/api/v1/posts' };
 }
@@ -83,4 +94,4 @@ async function send(host, token, request, fetcher = fetch) {
     return body;
 }
 
-export { ApiError, accountsRequest, createPostRequest, deletePostRequest, meRequest, movePostRequest, postRequest, postsRequest, send };
+export { ApiError, accountsRequest, createPostRequest, deletePostRequest, meRequest, movePostRequest, postRequest, postsRequest, saveVoiceRequest, send, voiceRequest };

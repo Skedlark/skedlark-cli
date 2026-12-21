@@ -1,5 +1,6 @@
+import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { ApiError, accountsRequest, createPostRequest, deletePostRequest, meRequest, movePostRequest, postRequest, postsRequest, send } from './api.js';
+import { ApiError, accountsRequest, createPostRequest, deletePostRequest, meRequest, movePostRequest, postRequest, postsRequest, saveVoiceRequest, send, voiceRequest } from './api.js';
 import { DEFAULT_HOST, UsageError, parse } from './args.js';
 import { accessToken, login, logout } from './auth.js';
 
@@ -16,6 +17,9 @@ Usage
                                    Move a post that hasn't gone out to a new time
   skedlark posts delete <id>       Cancel a scheduled post, or delete a sent one from its networks
   skedlark post "text" --to 12,15  Send a post now to those account ids
+  skedlark voice pull [--out <file>]
+                                   Your voice profile: print it, or write it to a file
+  skedlark voice push <file>       Save the text of a file as your voice profile
 
 Options for post
   --to <ids>      Account ids, comma-separated or repeated. Each account gets its own post
@@ -24,6 +28,9 @@ Options for post
   --media <file>  Attach a photo or video. Repeat for more files
   --idempotency-key <uuid>
                   Send the same post again with the same key and it is made only once
+
+Options for voice
+  --out <file>    With voice pull: write the profile to this file, replacing what is there
 
 Options for everything
   --json          Print the server's JSON, for scripts
@@ -215,6 +222,60 @@ const commands = {
         const body = await call(input, await createPostRequest(input));
 
         out(input.json ? JSON.stringify(body, null, 2) : postCreated(body.data));
+    },
+    'voice pull': async (input, out) => {
+        const body = await call(input, voiceRequest());
+        const text = body.voice?.text;
+
+        if (input.json) {
+            out(JSON.stringify(body, null, 2));
+        }
+
+        if (!text) {
+            throw new Error('No voice saved yet. Build one with /sked voice, or push a file: skedlark voice push <file>');
+        }
+
+        if (input.out === null) {
+            if (!input.json) {
+                out(text);
+            }
+
+            return;
+        }
+
+        try {
+            writeFileSync(input.out, text.endsWith('\n') ? text : `${text}\n`);
+        } catch {
+            throw new Error(`Can’t write ${input.out}. Check the folder.`);
+        }
+
+        if (!input.json) {
+            out(`Saved your voice to ${input.out}.`);
+        }
+    },
+    'voice push': async (input, out) => {
+        let text;
+
+        try {
+            text = readFileSync(input.file, 'utf8').trim();
+        } catch {
+            throw new Error(`Can’t read ${input.file}. Check the path.`);
+        }
+
+        if (text === '') {
+            throw new Error(`${input.file} is empty, so there is nothing to save.`);
+        }
+
+        const body = await call(input, saveVoiceRequest(text));
+
+        if (input.json) {
+            return out(JSON.stringify(body, null, 2));
+        }
+
+        const saved = body.voice ?? {};
+        const examples = Array.isArray(saved.examples) && saved.examples.length > 0 ? `, ${saved.examples.length} ${saved.examples.length === 1 ? 'example' : 'examples'} kept` : '';
+
+        out(`Saved your voice: ${Array.from(saved.text ?? text).length} characters${examples}.\nSee it in Skedlark under Settings, Your voice.`);
     },
 };
 

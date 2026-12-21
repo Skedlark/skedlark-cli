@@ -78,6 +78,21 @@ describe('parse', () => {
         expect(() => parse(['post', 'Hello', '--to', '12', '--at', 'tomorrow'])).toThrow('isn’t a time');
     });
 
+    test('reads the voice commands', () => {
+        expect(parse(['voice', 'pull'])).toEqual({ command: 'voice pull', host: DEFAULT_HOST, json: false, out: null });
+        expect(parse(['voice', 'pull', '--out', 'SOUL.md', '--json'])).toEqual({ command: 'voice pull', host: DEFAULT_HOST, json: true, out: 'SOUL.md' });
+        expect(parse(['voice', 'push', 'SOUL.md'])).toEqual({ command: 'voice push', host: DEFAULT_HOST, json: false, file: 'SOUL.md' });
+    });
+
+    test('refuses a voice command it can’t run', () => {
+        expect(() => parse(['voice'])).toThrow('skedlark voice pull');
+        expect(() => parse(['voice', 'delete'])).toThrow(UsageError);
+        expect(() => parse(['voice', 'push'])).toThrow('Say which file');
+        expect(() => parse(['voice', 'push', 'a.md', 'b.md'])).toThrow(UsageError);
+        expect(() => parse(['voice', 'pull', 'SOUL.md'])).toThrow(UsageError);
+        expect(() => parse(['voice', 'push', 'SOUL.md', '--out', 'x.md'])).toThrow('--out');
+    });
+
     test('refuses what it doesn’t know', () => {
         expect(() => parse(['publish'])).toThrow(UsageError);
         expect(() => parse(['posts', '--all'])).toThrow(UsageError);
