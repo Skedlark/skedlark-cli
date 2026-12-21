@@ -148,6 +148,12 @@ The same files are in [`mcp/`](mcp/). The server has nine tools: `list_accounts`
 cp -r skills/skedlark-cli ~/.claude/skills/
 ```
 
+**Turn a work session into a post.** [`skills/sked/SKILL.md`](skills/sked/SKILL.md) is for the end of a Claude Code session: type `/sked` and it writes a short record of what you did, picks the one thing a stranger could reuse, and drafts one plain post per network in your voice (from `~/.config/skedlark/SOUL.md`). It stops for your yes to each exact post, then schedules it through the MCP tools. Copy it the same way:
+
+```bash
+cp -r skills/sked ~/.claude/skills/
+```
+
 ## What this command cannot do
 
 It sends, lists, moves and deletes posts. It does not show stats, manage the media library, send Stories or X threads, add a first comment, or set per-network options such as a poll. Those are in the REST API, which the app documents at https://app.skedlark.com/developers (sign-in needed); stats and the media library are also in the MCP server. Editing a post's text, connecting or removing social accounts, and billing stay in the app.
