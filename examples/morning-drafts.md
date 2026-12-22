@@ -22,7 +22,7 @@ If the job uses the `skedlark` command, run `skedlark auth status`. After "It ma
 
 ## 3. Save your voice once
 
-In Claude Code, type `/sked voice`. It shows you the profile before it saves anything. Without a voice, the assistant has only your past posts to go on.
+In Claude Code, type `/sked voice`. It shows you the profile before it saves anything. Without a voice, the assistant has only your past posts to go on. This connection only drafts, so the voice then waits for you: open Skedlark, then Settings, Your voice, and choose Approve.
 
 ## 4. Save the prompt
 

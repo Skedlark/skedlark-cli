@@ -218,6 +218,25 @@ test('saves the text of a file as the voice, sends the text only, and says where
     expect(printed).toEqual(['Saved your voice: 27 characters, 1 example kept.\nSee it in Skedlark under Settings, Your voice.']);
 });
 
+test('says the voice waits for the owner, with the link, when the sign-in may only draft posts, and exits with 0', async () => {
+    const file = tempFile('SOUL.md', 'Plain.');
+    const answer = { status: 'pending_approval', proposal: { text: 'Plain.', examples: null, proposed_at: '2026-12-22T10:00:00+00:00', proposed_by: 'skedlark' }, approval_url: 'https://app.skedlark.test/workspaces/01ABC/voice' };
+    const { code, printed, said } = await runAgainst(['voice', 'push', file], 202, answer);
+
+    expect(code).toBe(0);
+    expect(said).toEqual([]);
+    expect(printed).toEqual(['Nothing was saved yet. This sign-in may only draft posts, so the new voice waits for the workspace owner to approve it: https://app.skedlark.test/workspaces/01ABC/voice\nDon’t push it again: a new push replaces the one that waits.']);
+    expect((await runAgainst(['voice', 'push', file, '--json'], 202, answer)).printed).toEqual([JSON.stringify(answer, null, 2)]);
+});
+
+test('says a voice waits for the owner when pulling finds none in force yet', async () => {
+    const { code, printed, said } = await runAgainst(['voice', 'pull'], 200, { voice: null, edits: [], rejections: [], proposal: { proposed_by: 'Claude Desktop', proposed_at: '2026-12-22T10:00:00+00:00' } });
+
+    expect(code).toBe(1);
+    expect(printed).toEqual([]);
+    expect(said).toEqual(['No voice is saved yet. One from Claude Desktop waits for the workspace owner to approve it, in Skedlark under Settings, Your voice.']);
+});
+
 test('prints the server’s JSON for voice push with --json', async () => {
     const file = tempFile('SOUL.md', 'Plain.');
     const answer = { voice: { ...voice, text: 'Plain.' } };
