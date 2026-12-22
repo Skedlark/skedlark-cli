@@ -1,6 +1,6 @@
 {
     "name": "skedlark",
-    "version": "0.3.0",
+    "version": "0.3.1",
     "description": "Schedule and send social media posts with Skedlark from the command line.",
     "homepage": "https://skedlark.com",
     "license": "MIT",
