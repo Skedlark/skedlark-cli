@@ -119,7 +119,7 @@ skedlark voice pull --out SOUL.md    # write it to a file, replacing what is the
 skedlark voice push SOUL.md          # save the text of a file as your voice
 ```
 
-Pushing replaces the saved text and keeps the examples saved with it. Pulling needs **Read posts**; pushing needs **Draft posts** or **Send posts**. With **Send posts** the voice is saved at once. With only **Draft posts** nothing changes until the workspace owner approves it in Skedlark, under Settings, Your voice, and `voice push` prints that it is waiting, with the link. Either way the owner gets an email. To have your assistant build the profile from your past posts, ask it, or type `/sked voice` in Claude Code (see below). It shows you the whole profile and saves it only after you say yes.
+Pushing replaces the saved text and keeps the examples saved with it. Pulling needs **Read posts**; pushing needs **Draft posts** or **Send posts**. With **Send posts** the voice is saved at once. With only **Draft posts** nothing changes until the workspace owner approves it in Skedlark, under Settings, Your voice, and `voice push` prints that it is waiting, with the link. About 5 minutes later the owner gets an email, unless they have dealt with it by then. To have your assistant build the profile from your past posts, ask it, or type `/sked voice` in Claude Code (see below). It shows you the whole profile and saves it only after you say yes.
 
 ## Use it from an AI agent
 

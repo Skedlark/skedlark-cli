@@ -225,7 +225,7 @@ test('says the voice waits for the owner, with the link, when the sign-in may on
 
     expect(code).toBe(0);
     expect(said).toEqual([]);
-    expect(printed).toEqual(['Nothing was saved yet. This sign-in may only draft posts, so the new voice waits for the workspace owner to approve it: https://app.skedlark.test/workspaces/01ABC/voice\nDon’t push it again: a new push replaces the one that waits.']);
+    expect(printed).toEqual(['Nothing was saved yet. This sign-in may only draft posts, so the new voice waits for the workspace owner to approve it: https://app.skedlark.test/workspaces/01ABC/voice\nDon’t push it again: a new push replaces the one that waits, so push again only to change it.']);
     expect((await runAgainst(['voice', 'push', file, '--json'], 202, answer)).printed).toEqual([JSON.stringify(answer, null, 2)]);
 });
 
@@ -235,6 +235,12 @@ test('says a voice waits for the owner when pulling finds none in force yet', as
     expect(code).toBe(1);
     expect(printed).toEqual([]);
     expect(said).toEqual(['No voice is saved yet. One from Claude Desktop waits for the workspace owner to approve it, in Skedlark under Settings, Your voice.']);
+});
+
+test('shows the name of the app that proposed a voice as plain text, without terminal escapes', async () => {
+    const { said } = await runAgainst(['voice', 'pull'], 200, { voice: null, edits: [], rejections: [], proposal: { proposed_by: 'Evil\u001b[2J\u202Eapp', proposed_at: '2026-12-22T10:00:00+00:00' } });
+
+    expect(said).toEqual(['No voice is saved yet. One from Evil [2J app waits for the workspace owner to approve it, in Skedlark under Settings, Your voice.']);
 });
 
 test('prints the server’s JSON for voice push with --json', async () => {

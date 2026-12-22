@@ -54,6 +54,11 @@ function table(rows) {
     return rows.map((row) => row.map((cell, column) => String(cell).padEnd(widths[column])).join('  ').trimEnd()).join('\n');
 }
 
+// A name or link the server sends is shown as text: control characters (a terminal escape) and bidi overrides are dropped.
+function plain(text) {
+    return String(text ?? '').replace(/[\p{Cc}\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]+/gu, ' ').trim();
+}
+
 function oneLine(text, length = 60) {
     const flat = (text ?? '').replace(/\s+/g, ' ').trim();
 
@@ -234,7 +239,7 @@ const commands = {
 
         if (!text) {
             throw new Error(body.proposal
-                ? `No voice is saved yet. One from ${body.proposal.proposed_by} waits for the workspace owner to approve it, in Skedlark under Settings, Your voice.`
+                ? `No voice is saved yet. One from ${plain(body.proposal.proposed_by)} waits for the workspace owner to approve it, in Skedlark under Settings, Your voice.`
                 : 'No voice saved yet. Build one with /sked voice, or push a file: skedlark voice push <file>');
         }
 
@@ -277,7 +282,7 @@ const commands = {
 
         // A sign-in that may only draft posts changes nothing: the voice waits for the workspace owner, as a post does.
         if (body.status === 'pending_approval') {
-            return out(`Nothing was saved yet. This sign-in may only draft posts, so the new voice waits for the workspace owner to approve it${body.approval_url ? `: ${body.approval_url}` : '.'}\nDon’t push it again: a new push replaces the one that waits.`);
+            return out(`Nothing was saved yet. This sign-in may only draft posts, so the new voice waits for the workspace owner to approve it${body.approval_url ? `: ${plain(body.approval_url)}` : '.'}\nDon’t push it again: a new push replaces the one that waits, so push again only to change it.`);
         }
 
         const saved = body.voice ?? {};
