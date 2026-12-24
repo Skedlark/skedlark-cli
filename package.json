@@ -11,10 +11,10 @@
     },
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/areza-digital/skedlark-cli.git"
+        "url": "git+https://github.com/Skedlark/skedlark-cli.git"
     },
     "bugs": {
-        "url": "https://github.com/areza-digital/skedlark-cli/issues"
+        "url": "https://github.com/Skedlark/skedlark-cli/issues"
     },
     "type": "module",
     "bin": {
